@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ONE VAULT - Prototipo Interactivo</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: #eef1f4;
+      color: #1c1e21;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .top-switcher {
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    .top-switcher button {
+      border: 1px solid #cfd4da;
+      background: #ffffff;
+      color: #1c1e21;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .top-switcher button.active {
+      background: #1b222c;
+      color: #ffffff;
+      border-color: #1b222c;
+    }
+
+    .screen-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .wireframe-badge {
+      align-self: flex-start;
+      background: #ffffff;
+      border: 1px solid #d5d9de;
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 13px;
+      color: #2c2f33;
+      margin-bottom: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .phone-frame {
+      width: 340px;
+      height: 690px;
+      background: #ffffff;
+      border: 2px solid #8c8f94;
+      border-radius: 42px;
+      padding: 12px 16px 14px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    /* Variación sutil de escala de grises al pulsar el ícono de sol */
+    .phone-frame.dim-mode {
+      background: #e9ecef;
+    }
+    .phone-frame.dim-mode .bottom-sheet,
+    .phone-frame.dim-mode .accounts-box,
+    .phone-frame.dim-mode .bank-card,
+    .phone-frame.dim-mode .admin-box {
+      background: #f4f5f7;
+    }
+
+    .screen-view {
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100%;
+    }
+
+    .screen-view.active {
+      display: flex;
+    }
+
+    /* Status bar */
+    .status-bar {
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      color: #111111;
+      padding: 0 6px;
+      position: relative;
+    }
+
+    .dynamic-island {
+      width: 86px;
+      height: 22px;
+      background: #000000;
+      border-radius: 14px;
+      position: absolute;
+      left: 50%;
+      top: 2px;
+      transform: translateX(-50%);
+    }
+
+    .status-icons {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10px;
+    }
+
+    .sub-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 4px 6px 4px;
+      min-height: 36px;
+      position: relative;
+    }
+
+    .dots-subtle {
+      color: #c5c8ce;
+      letter-spacing: 3px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    /* Toast discreto en escala de grises dentro del teléfono */
+    .inline-feedback {
+      position: absolute;
+      bottom: 48px;
+      left: 16px;
+      right: 16px;
+      background: #2c333d;
+      color: #ffffff;
+      font-size: 11px;
+      padding: 8px 12px;
+      border-radius: 6px;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      z-index: 20;
+    }
+
+    .inline-feedback.show {
+      opacity: 0.95;
+    }
+
+    /* Pantalla 1: Login */
+    .login-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-top: 84px;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      letter-spacing: 0.4px;
+      color: #1f2328;
+      margin-bottom: 58px;
+      font-weight: 400;
+    }
+
+    .logo-label {
+      font-size: 11px;
+      color: #2c2f33;
+      margin-bottom: 68px;
+      cursor: pointer;
+    }
+
+    .dark-input-pill {
+      background: #1b222c;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      padding: 10px 14px;
+      font-size: 12px;
+      width: 124px;
+      text-align: center;
+      outline: none;
+    }
+
+    .dark-input-pill::placeholder {
+      color: #ffffff;
+      opacity: 1;
+    }
+
+    .dark-input-pill:focus {
+      outline: 2px solid #7a7d82;
+    }
+
+    .login-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .forgot-link {
+      margin-top: 6px;
+      font-size: 10px;
+      color: #2c2f33;
+      text-decoration: underline;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    .bottom-bar-login {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 6px 4px 6px;
+      font-size: 11px;
+    }
+
+    .bottom-bar-login button {
+      color: #1f2328;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 11px;
+    }
+
+    .about-link {
+      text-decoration: underline;
+    }
+
+    .bottom-right-group {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+
+    /* Pantalla 2: Cuentas bancarias */
+    .accounts-box {
+      border: 1px solid #7a7d82;
+      padding: 8px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      height: 152px;
+      background: #ffffff;
+    }
+
+    .bank-card {
+      border: 1px solid #7a7d82;
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 82px;
+      background: #ffffff;
+      cursor: pointer;
+      transition: border-width 0.1s, background 0.15s;
+    }
+
+    .bank-card.selected {
+      border: 2px solid #1b222c;
+      background: #f4f5f6;
+    }
+
+    .bank-name {
+      font-size: 8px;
+      color: #3a3d42;
+    }
+
+    .bank-balance {
+      font-size: 20px;
+      font-weight: 500;
+      color: #111111;
+      line-height: 1.1;
+    }
+
+    .bank-account-num {
+      font-size: 7px;
+      color: #55585e;
+      letter-spacing: 0.2px;
+    }
+
+    .checkout-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 18px;
+      padding: 0 2px;
+    }
+
+    .total-label {
+      font-size: 11px;
+      color: #22252a;
+      line-height: 1.3;
+    }
+
+    .total-amount {
+      font-size: 15px;
+      color: #111111;
+      font-weight: 400;
+    }
+
+    .btn-checkout {
+      background: #1b222c;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      padding: 12px 28px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .btn-checkout:active,
+    .grid-pill:active,
+    .dev-pill:active {
+      transform: scale(0.97);
+    }
+
+    .actions-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px 18px;
+      margin-top: 22px;
+    }
+
+    .grid-pill {
+      background: #1b222c;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      padding: 10px 10px;
+      font-size: 11px;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Dropdown minimalista del menú hamburguesa en escala de grises */
+    .quick-menu {
+      position: absolute;
+      top: 34px;
+      right: 4px;
+      background: #ffffff;
+      border: 1px solid #7a7d82;
+      border-radius: 6px;
+      display: none;
+      flex-direction: column;
+      z-index: 15;
+      min-width: 155px;
+    }
+
+    .quick-menu.open {
+      display: flex;
+    }
+
+    .quick-menu button {
+      background: none;
+      border: none;
+      border-bottom: 1px solid #e1e3e6;
+      padding: 8px 10px;
+      font-size: 11px;
+      text-align: left;
+      color: #1c1e21;
+      cursor: pointer;
+    }
+
+    .quick-menu button:last-child {
+      border-bottom: none;
+    }
+
+    .quick-menu button:hover {
+      background: #f0f2f5;
+    }
+
+    .bottom-nav-3 {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 8px 4px 8px;
+    }
+
+    .bottom-nav-3 .right-icons {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+    }
+
+    .bottom-nav-4 {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px 4px 10px;
+    }
+
+    /* Pantalla 3: Busqueda de servicios */
+    .search-pill {
+      margin: 10px auto 12px auto;
+      width: 210px;
+      border: 1px solid #4a4d52;
+      border-radius: 999px;
+      padding: 6px 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: #5f6368;
+    }
+
+    .search-pill input {
+      border: none;
+      outline: none;
+      background: transparent;
+      font-size: 12px;
+      color: #22252a;
+      width: 100%;
+    }
+
+    .image-placeholder {
+      width: 186px;
+      height: 112px;
+      background: #e6e7e9;
+      margin: 0 auto;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: #3a3d42;
+      cursor: pointer;
+    }
+
+    .image-placeholder svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .image-placeholder span {
+      position: relative;
+      z-index: 2;
+      background: rgba(230, 231, 233, 0.85);
+      padding: 2px 6px;
+      border-radius: 4px;
+      display: none;
+    }
+
+    .image-placeholder.has-selection span {
+      display: inline-block;
+    }
+
+    .star-row {
+      display: flex;
+      justify-content: flex-end;
+      padding: 8px 18px 4px 0;
+    }
+
+    .bottom-sheet {
+      border-top: 1px solid #9ea2a8;
+      border-top-left-radius: 16px;
+      border-top-right-radius: 16px;
+      padding-top: 6px;
+      background: #ffffff;
+      margin-top: 2px;
+    }
+
+    .sheet-handle {
+      width: 24px;
+      height: 3px;
+      background: #8c9096;
+      border-radius: 2px;
+      margin: 0 auto 8px auto;
+    }
+
+    .sheet-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: #1f2328;
+      padding: 4px 10px 10px 10px;
+    }
+
+    .service-item {
+      font-size: 11px;
+      color: #2c2f33;
+      padding: 11px 10px;
+      border-bottom: 1px solid #d5d8dd;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .service-item:hover {
+      background: #f2f3f5;
+    }
+
+    .service-item:last-child {
+      border-bottom: none;
+    }
+
+    .title-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 8px 4px 8px;
+      font-size: 13px;
+      color: #1f2328;
+    }
+
+    .title-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .title-bar-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    /* Pantalla 4: Modo desarrollador */
+    .admin-box {
+      border: 1px solid #5f6368;
+      height: 82px;
+      padding: 6px 8px;
+      margin-top: 4px;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .admin-box-label {
+      font-size: 9px;
+      color: #4a4d52;
+    }
+
+    .admin-console-output {
+      font-family: monospace;
+      font-size: 9.5px;
+      color: #1f2328;
+      white-space: pre-line;
+      overflow-y: auto;
+      max-height: 54px;
+    }
+
+    .dev-row {
+      display: grid;
+      grid-template-columns: 24px 1fr 24px;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .dev-buttons-2col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .dev-pill {
+      background: #1b222c;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      padding: 9px 8px;
+      font-size: 10.5px;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .dev-single-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 22px;
+      align-items: end;
+    }
+
+    .terminal-col {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+    }
+
+    .prompt-tag {
+      border: 1px solid #2c2f33;
+      border-radius: 3px;
+      padding: 1px 5px;
+      font-size: 9px;
+      font-family: monospace;
+      color: #1f2328;
+      cursor: pointer;
+    }
+
+    .dev-status-area {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 18px 6px 8px;
+    }
+
+    .icon-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #1f2328;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .screen-caption {
+      margin-top: 10px;
+      font-size: 12px;
+      color: #4a4d52;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="top-switcher">
+    <button class="active" data-target="screen-login" onclick="switchScreen('screen-login')">1. Inicio y Login</button>
+    <button data-target="screen-accounts" onclick="switchScreen('screen-accounts')">2. Cuentas bancarias</button>
+    <button data-target="screen-services" onclick="switchScreen('screen-services')">3. Servicios</button>
+    <button data-target="screen-dev" onclick="switchScreen('screen-dev')">4. Modo desarrollador</button>
+  </div>
+
+  <div class="screen-block">
+    <div class="wireframe-badge">
+      <span>&#9783;</span>
+      <span>Wireframe</span>
+      <span style="color:#9aa0a6; letter-spacing:2px;">&#8942;&#8942;</span>
+    </div>
+
+    <div class="phone-frame" id="phoneFrame">
+      <div class="inline-feedback" id="toastBox"></div>
+
+      <!-- PANTALLA 1: PAGINA DE INICIO Y LOGIN -->
+      <div class="screen-view active" id="screen-login">
+        <div>
+          <div class="status-bar">
+            <span>9:41</span>
+            <div class="dynamic-island"></div>
+            <div class="status-icons">&#9679; &#9685; &#9646;</div>
+          </div>
+          <div class="sub-header">
+            <span></span>
+            <span class="dots-subtle" onclick="switchScreen('screen-dev')" title="Acceso rápido modo interno">&#8942;</span>
+          </div>
+        </div>
+
+        <div class="login-body">
+          <div class="brand-title">ONE VAULT</div>
+          <div class="logo-label" onclick="showToast('ONE VAULT v1.0')">Logo</div>
+
+          <form class="login-stack" onsubmit="handleLogin(event)">
+            <input type="text" id="inputUser" class="dark-input-pill" placeholder="Username" autocomplete="off" />
+            <input type="password" id="inputPass" class="dark-input-pill" placeholder="Password" />
+            <button type="submit" style="display:none;"></button>
+            <button type="button" class="forgot-link" onclick="showToast('Enlace de recuperación enviado')">Forgot the password?</button>
+          </form>
+        </div>
+
+        <div class="bottom-bar-login">
+          <button class="about-link" onclick="showToast('ONE VAULT: Gestión unificada de cuentas')">Acerca de la app</button>
+          <div class="bottom-right-group">
+            <button class="icon-btn" onclick="toggleLang()" aria-label="Idioma">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <circle cx="12" cy="12" r="9" />
+                <ellipse cx="12" cy="12" rx="4" ry="9" />
+                <line x1="3" y1="12" x2="21" y2="12" />
+              </svg>
+            </button>
+            <button class="icon-btn" onclick="showToast('Presiona Enter en Password para entrar')" aria-label="Información">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <circle cx="12" cy="12" r="9" />
+                <line x1="12" y1="11" x2="12" y2="16" />
+                <circle cx="12" cy="8" r="0.8" fill="currentColor" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANTALLA 2: PAGINA DE CUENTAS BANCARIAS -->
+      <div class="screen-view" id="screen-accounts">
+        <div>
+          <div class="status-bar">
+            <span>9:41</span>
+            <div class="dynamic-island"></div>
+            <div class="status-icons">&#9679; &#9685; &#9646;</div>
+          </div>
+
+          <div class="sub-header">
+            <button class="icon-btn" onclick="toggleDimMode()" aria-label="Contraste">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                <circle cx="12" cy="12" r="4" />
+                <line x1="12" y1="2" x2="12" y2="5" />
+                <line x1="12" y1="19" x2="12" y2="22" />
+                <line x1="2" y1="12" x2="5" y2="12" />
+                <line x1="19" y1="12" x2="22" y2="12" />
+                <line x1="4.9" y1="4.9" x2="7.1" y2="7.1" />
+                <line x1="16.9" y1="16.9" x2="19.1" y2="19.1" />
+                <line x1="16.9" y1="7.1" x2="19.1" y2="4.9" />
+                <line x1="4.9" y1="19.1" x2="7.1" y2="16.9" />
+              </svg>
+            </button>
+
+            <button class="icon-btn" onclick="toggleQuickMenu()" aria-label="Menú">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <line x1="4" y1="7" x2="20" y2="7" />
+                <line x1="4" y1="12" x2="20" y2="12" />
+                <line x1="4" y1="17" x2="20" y2="17" />
+              </svg>
+            </button>
+
+            <div class="quick-menu" id="quickMenu">
+              <button onclick="toggleQuickMenu(); switchScreen('screen-services')">Pagos de servicios</button>
+              <button onclick="toggleQuickMenu(); switchScreen('screen-dev')">Modo desarrollador</button>
+              <button onclick="toggleQuickMenu(); switchScreen('screen-login')">Cerrar sesión</button>
+            </div>
+          </div>
+
+          <div class="accounts-box">
+            <div class="bank-card selected" id="card-bac" onclick="selectBank('BAC')">
+              <div class="bank-name">BAC</div>
+              <div class="bank-balance" id="bal-bac">$24.5k</div>
+              <div class="bank-account-num">200 000 000 000</div>
+            </div>
+            <div class="bank-card" id="card-bcr" onclick="selectBank('BCR')">
+              <div class="bank-name">BCR</div>
+              <div class="bank-balance" id="bal-bcr">$24.5k</div>
+              <div class="bank-account-num">300 000 000 000</div>
+            </div>
+          </div>
+
+          <div class="checkout-row">
+            <div class="total-label">
+              <div>Total</div>
+              <div class="total-amount" id="totalAmount">$42.00</div>
+            </div>
+            <button class="btn-checkout" onclick="processCheckout()">Checkout</button>
+          </div>
+
+          <div class="actions-grid">
+            <button class="grid-pill" onclick="showToast('Transferencia desde ' + activeBank)">Transaccion ban...</button>
+            <button class="grid-pill" onclick="showToast('Cuenta activa: ' + activeBank)">Banca</button>
+            <button class="grid-pill" onclick="showToast('Usuario: ' + currentUser)">Datos personales</button>
+            <button class="grid-pill" onclick="switchScreen('screen-services')">Pagos</button>
+          </div>
+        </div>
+
+        <div class="bottom-nav-3">
+          <button class="icon-btn" onclick="switchScreen('screen-login')" aria-label="Salir">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M15 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h9" />
+              <polyline points="10 17 15 12 10 7" />
+              <line x1="15" y1="12" x2="21" y2="12" />
+            </svg>
+          </button>
+
+          <div class="right-icons">
+            <button class="icon-btn" onclick="showToast('Selecciona BAC o BCR para operar')" aria-label="Información">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <circle cx="12" cy="12" r="9" />
+                <line x1="12" y1="11" x2="12" y2="16" />
+                <circle cx="12" cy="8" r="0.8" fill="currentColor" />
+              </svg>
+            </button>
+            <button class="icon-btn" onclick="showToast('Perfil activo: ' + currentUser)" aria-label="Perfil">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <circle cx="12" cy="8" r="4" />
+                <path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANTALLA 3: BUSQUEDA DE SERVICIOS PARA PAGO EN LINEA -->
+      <div class="screen-view" id="screen-services">
+        <div>
+          <div class="status-bar">
+            <span>9:41</span>
+            <div class="dynamic-island"></div>
+            <div class="status-icons">&#9679; &#9685; &#9646;</div>
+          </div>
+
+          <div class="search-pill">
+            <span>&#128269;</span>
+            <input type="text" id="serviceSearch" placeholder="Search" oninput="filterServices(this.value)" />
+          </div>
+
+          <div class="image-placeholder" id="serviceBanner" onclick="addSelectedServiceToTotal()">
+            <svg viewBox="0 0 186 112" preserveAspectRatio="none">
+              <line x1="0" y1="0" x2="186" y2="112" stroke="#b5b8bd" stroke-width="1.5" />
+              <line x1="186" y1="0" x2="0" y2="112" stroke="#b5b8bd" stroke-width="1.5" />
+            </svg>
+            <span id="selectedServiceLabel"></span>
+          </div>
+
+          <div class="star-row">
+            <button class="icon-btn" onclick="toggleFavorite()" aria-label="Favorito">
+              <svg id="starIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                <polygon points="12 3 14.9 9 21.5 9.9 16.7 14.5 17.9 21 12 17.9 6.1 21 7.3 14.5 2.5 9.9 9.1 9 12 3" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="bottom-sheet">
+            <div class="sheet-handle"></div>
+            <div class="sheet-title">Servicios</div>
+            <div id="servicesList">
+              <div class="service-item" data-name="telecable" onclick="pickService('Telecable', 28.00)">Telecable</div>
+              <div class="service-item" data-name="aya" onclick="pickService('AyA', 14.50)">AyA</div>
+              <div class="service-item" data-name="ice" onclick="pickService('ICE', 35.00)">ICE</div>
+              <div class="service-item" data-name="municipalidad" onclick="pickService('Municipalidad', 19.00)">Municipalidad</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="title-bar">
+          <div class="title-bar-left">
+            <button class="icon-btn" onclick="switchScreen('screen-accounts')" aria-label="Atrás">&#8592;</button>
+            <span id="servicesTitle">Title</span>
+          </div>
+          <div class="title-bar-right">
+            <button class="icon-btn" onclick="document.getElementById('serviceSearch').focus()" aria-label="Buscar">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <circle cx="11" cy="11" r="7" />
+                <line x1="16.5" y1="16.5" x2="21" y2="21" />
+              </svg>
+            </button>
+            <span style="font-size:14px; cursor:pointer;" onclick="showToast('Toca un servicio para cargarlo al pago')">&#8942;</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANTALLA 4: MODO DESARROLLADOR PARA TRABAJADORES INTERNOS -->
+      <div class="screen-view" id="screen-dev">
+        <div>
+          <div class="status-bar">
+            <span>9:41</span>
+            <div class="dynamic-island"></div>
+            <div class="status-icons">&#9679; &#9685; &#9646;</div>
+          </div>
+
+          <div class="sub-header">
+            <button class="icon-btn" onclick="toggleDimMode()" aria-label="Contraste">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                <circle cx="12" cy="12" r="4" />
+                <line x1="12" y1="2" x2="12" y2="5" />
+                <line x1="12" y1="19" x2="12" y2="22" />
+                <line x1="2" y1="12" x2="5" y2="12" />
+                <line x1="19" y1="12" x2="22" y2="12" />
+              </svg>
+            </button>
+            <span class="dots-subtle" onclick="logAdmin('Ping OK - 14ms')">&#8942;</span>
+          </div>
+
+          <div class="admin-box">
+            <div class="admin-box-label">Modo administrador</div>
+            <div class="admin-console-output" id="adminOutput">Sistema listo.</div>
+          </div>
+
+          <div class="dev-row">
+            <span class="icon-btn" onclick="logAdmin('Escaneo de nodos activo')">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                <path d="M2 12s3.8-6 10-6 10 6 10 6-3.8 6-10 6-10-6-10-6z" />
+                <circle cx="12" cy="12" r="2.5" />
+              </svg>
+            </span>
+            <div class="dev-buttons-2col">
+              <button class="dev-pill" onclick="logAdmin('[Monitoreo] CPU 22% | RAM 41%')">Monitoreo</button>
+              <button class="dev-pill" onclick="logAdmin('[Servicios] API BAC/BCR: ONLINE')">Estado de servici...</button>
+            </div>
+            <span class="icon-btn" onclick="logAdmin('Contenedores activos: 4/4')">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                <polygon points="12 3 20 7.5 20 16.5 12 21 4 16.5 4 7.5 12 3" />
+                <polyline points="4 7.5 12 12 20 7.5" />
+                <line x1="12" y1="12" x2="12" y2="21" />
+              </svg>
+            </span>
+          </div>
+
+          <div class="dev-row">
+            <span class="icon-btn" onclick="logAdmin('Cola de soporte: 2 pendientes')">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                <path d="M4 13a8 8 0 0 1 16 0" />
+                <rect x="3" y="13" width="4" height="6" rx="1.5" />
+                <rect x="17" y="13" width="4" height="6" rx="1.5" />
+              </svg>
+            </span>
+            <div class="dev-buttons-2col">
+              <button class="dev-pill" onclick="logAdmin('[Tickets] #1042 Abierto | #1041 Cerrado')">Tickets de soporte</button>
+              <button class="dev-pill" onclick="logAdmin('[Accesos] Rol interno verificado')">Control de acces...</button>
+            </div>
+            <span class="icon-btn" onclick="logAdmin('Bloqueo de seguridad activo')">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                <rect x="6" y="11" width="12" height="9" rx="2" />
+                <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+              </svg>
+            </span>
+          </div>
+
+          <div class="dev-single-row">
+            <div class="terminal-col">
+              <span class="prompt-tag" onclick="logAdmin('$ status --all => OK')">&gt;_</span>
+              <button class="dev-pill" style="width: 118px;" onclick="logAdmin('$ tail -f /var/log/vault.log')">Terminal</button>
+            </div>
+            <div>
+              <button class="dev-pill" style="width: 118px;" onclick="logAdmin('[Config] Modo mantenimiento: OFF')">Configuraciones...</button>
+            </div>
+          </div>
+
+          <div class="dev-status-area">
+            <span class="icon-btn" onclick="logAdmin('[DB] Replica sincronizada (0 lag)')">
+              <svg width="26" height="32" viewBox="0 0 28 36" fill="none" stroke="currentColor" stroke-width="1.6">
+                <ellipse cx="14" cy="7" rx="10" ry="4" />
+                <path d="M4 7v22c0 2.2 4.5 4 10 4s10-1.8 10-4V7" />
+                <path d="M4 16c0 2.2 4.5 4 10 4s10-1.8 10-4" />
+                <path d="M4 25c0 2.2 4.5 4 10 4s10-1.8 10-4" />
+              </svg>
+            </span>
+
+            <span class="icon-btn" onclick="logAdmin('[Alerta] 0 incidentes críticos')">
+              <svg width="24" height="22" viewBox="0 0 24 22" fill="none" stroke="currentColor" stroke-width="1.6">
+                <polygon points="12 2 22 20 2 20" />
+                <line x1="12" y1="8" x2="12" y2="13.5" />
+                <circle cx="12" cy="16.8" r="0.8" fill="currentColor" />
+              </svg>
+            </span>
+          </div>
+        </div>
+
+        <div class="bottom-nav-4">
+          <button class="icon-btn" onclick="switchScreen('screen-accounts')" aria-label="Salir">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M15 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h9" />
+              <polyline points="10 17 15 12 10 7" />
+              <line x1="15" y1="12" x2="21" y2="12" />
+            </svg>
+          </button>
+
+          <button class="icon-btn" onclick="logAdmin('[Logs] Exportando reporte...')" aria-label="Documento">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+              <path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z" />
+              <polyline points="14 3 14 9 20 9" />
+            </svg>
+          </button>
+
+          <button class="icon-btn" onclick="logAdmin('[Audit] Buscando registros...')" aria-label="Buscar">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+              <circle cx="11" cy="11" r="7" />
+              <line x1="16.5" y1="16.5" x2="21" y2="21" />
+            </svg>
+          </button>
+
+          <button class="icon-btn" onclick="logAdmin('[Admin] Sesión interna activa')" aria-label="Usuario">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+              <circle cx="12" cy="8" r="4" />
+              <path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen-caption" id="screenCaption">Pagina de inicio y login</div>
+  </div>
+
+  <script>
+    let currentUser = "Invitado";
+    let activeBank = "BAC";
+    let currentTotal = 42.00;
+    let isFav = false;
+    let langEs = true;
+    let pendingService = null;
+    let toastTimer = null;
+
+    const captions = {
+      "screen-login": "Pagina de inicio y login",
+      "screen-accounts": "Pagina de cuentas bancarias",
+      "screen-services": "Busqueda de servicios para pago en línea",
+      "screen-dev": "modo desarollador para trabajadores internos"
+    };
+
+    function switchScreen(id) {
+      document.querySelectorAll(".screen-view").forEach(v => v.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+
+      document.querySelectorAll(".top-switcher button").forEach(b => {
+        b.classList.toggle("active", b.dataset.target === id);
+      });
+
+      document.getElementById("screenCaption").textContent = captions[id] || "";
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById("toastBox");
+      box.textContent = msg;
+      box.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.remove("show"), 2000);
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const u = document.getElementById("inputUser").value.trim();
+      currentUser = u || "Usuario";
+      switchScreen("screen-accounts");
+      showToast("Bienvenido, " + currentUser);
+    }
+
+    // Permitir entrar también haciendo clic directo en Password si está vacío
+    document.getElementById("inputPass").addEventListener("keydown", function (e) {
+      if (e.key === "Enter") {
+        handleLogin(e);
+      }
+    });
+
+    function toggleLang() {
+      langEs = !langEs;
+      showToast(langEs ? "Idioma: Español" : "Language: English");
+    }
+
+    function toggleDimMode() {
+      document.getElementById("phoneFrame").classList.toggle("dim-mode");
+    }
+
+    function toggleQuickMenu() {
+      document.getElementById("quickMenu").classList.toggle("open");
+    }
+
+    function selectBank(bank) {
+      activeBank = bank;
+      document.getElementById("card-bac").classList.toggle("selected", bank === "BAC");
+      document.getElementById("card-bcr").classList.toggle("selected", bank === "BCR");
+      showToast("Cuenta seleccionada: " + bank);
+    }
+
+    function processCheckout() {
+      if (currentTotal <= 0) {
+        showToast("No hay monto pendiente");
+        return;
+      }
+      const paid = currentTotal.toFixed(2);
+      currentTotal = 0;
+      document.getElementById("totalAmount").textContent = "$0.00";
+      showToast("Pago de $" + paid + " procesado con " + activeBank);
+    }
+
+    function filterServices(query) {
+      const q = query.toLowerCase().trim();
+      document.querySelectorAll("#servicesList .service-item").forEach(item => {
+        const match = item.dataset.name.includes(q);
+        item.style.display = match ? "flex" : "none";
+      });
+    }
+
+    function pickService(name, price) {
+      pendingService = { name, price };
+      document.getElementById("servicesTitle").textContent = name;
+      const banner = document.getElementById("serviceBanner");
+      banner.classList.add("has-selection");
+      document.getElementById("selectedServiceLabel").textContent = name + " ($" + price.toFixed(2) + ") - Toca para agregar";
+      showToast("Seleccionado: " + name);
+    }
+
+    function addSelectedServiceToTotal() {
+      if (!pendingService) {
+        showToast("Elige un servicio de la lista inferior");
+        return;
+      }
+      currentTotal += pendingService.price;
+      document.getElementById("totalAmount").textContent = "$" + currentTotal.toFixed(2);
+      showToast("Agregado $" + pendingService.price.toFixed(2) + " al Total");
+      switchScreen("screen-accounts");
+    }
+
+    function toggleFavorite() {
+      isFav = !isFav;
+      const star = document.getElementById("starIcon");
+      star.setAttribute("fill", isFav ? "#1f2328" : "none");
+      showToast(isFav ? "Agregado a favoritos" : "Quitado de favoritos");
+    }
+
+    function logAdmin(line) {
+      const out = document.getElementById("adminOutput");
+      out.textContent = line;
+    }
+  </script>
+</body>
+</html>
